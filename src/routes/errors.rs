@@ -31,8 +31,10 @@ pub async fn not_found(
     let edit_mode = edit_mode(&cookies, user.is_some());
     let branch_name = resolve_branch_name(Some(edit_mode), user.as_ref().map(|user| &user.email));
     let file_tree_html = file_tree_html(&state, Some(&branch_name), HOME_PAGE);
-    let current_path_query =
-        encode_query_value(uri.path_and_query().map_or(uri.path(), |v| v.as_str()));
+    let current_path_query = encode_query_value(
+        uri.path_and_query()
+            .map_or_else(|| uri.path(), |v| v.as_str()),
+    );
     render_not_found(
         file_tree_html,
         user.as_ref().map(|user| user.full_name.clone()),
@@ -66,11 +68,7 @@ pub fn render_not_found(
     }
 }
 
-pub(crate) fn file_tree_html(
-    state: &AppState,
-    branch_name: Option<&str>,
-    current_slug: &str,
-) -> String {
+pub fn file_tree_html(state: &AppState, branch_name: Option<&str>, current_slug: &str) -> String {
     let file_tree_paths = state
         .remote
         .list_markdown_paths("wiki", branch_name)
@@ -79,7 +77,7 @@ pub(crate) fn file_tree_html(
     render_file_tree_html(&file_tree)
 }
 
-pub(crate) fn edit_mode(cookies: &Cookies, has_user: bool) -> bool {
+pub fn edit_mode(cookies: &Cookies, has_user: bool) -> bool {
     if !has_user {
         return false;
     }

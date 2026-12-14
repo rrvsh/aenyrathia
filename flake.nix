@@ -29,7 +29,9 @@
             ];
 
             buildInputs = with pkgs; [
+              libgit2
               openssl
+              sqlite
             ];
 
             postInstall = ''
@@ -60,8 +62,10 @@
               cargo
               clippy
               just
+              libgit2
               openssl
               pkg-config
+              sqlite
               rustc
               rustfmt
               sqlx-cli
