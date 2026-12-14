@@ -1,6 +1,6 @@
 use argon2::{
     Argon2,
-    password_hash::{PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 use askama::Template;
 use axum::{
@@ -11,7 +11,6 @@ use axum::{
     routing::{get, post},
 };
 use log::error;
-use rand_core::{OsRng, RngCore};
 use serde::Deserialize;
 use sqlx::{Row, SqlitePool};
 use std::fmt::Write as _;
@@ -137,9 +136,8 @@ pub async fn register_post(
         return Err(StatusCode::BAD_REQUEST);
     }
 
-    let salt = SaltString::generate(&mut OsRng);
     let password_hash = Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
 
     sqlx::query("insert into user_data (full_name, email, password_hash) values (?, ?, ?)")
@@ -340,7 +338,7 @@ fn encode_query_value(value: &str) -> String {
 
 fn random_token() -> String {
     let mut bytes = [0_u8; 32];
-    OsRng.fill_bytes(&mut bytes);
+    rand::fill(&mut bytes);
     bytes.iter().fold(String::new(), |mut token, byte| {
         write!(token, "{byte:02x}").expect("Error appending token byte.");
         token

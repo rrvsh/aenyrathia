@@ -49,18 +49,18 @@ struct ArticleTemplate {
 }
 
 #[derive(Clone)]
-pub(crate) struct FileTreeNode {
+pub struct FileTreeNode {
     name: String,
     href: Option<String>,
     is_dir: bool,
-    children: Vec<FileTreeNode>,
+    children: Vec<Self>,
     is_current: bool,
     is_current_ancestor: bool,
 }
 
 #[derive(Default)]
 struct TreeBuilderNode {
-    children: BTreeMap<String, TreeBuilderNode>,
+    children: BTreeMap<String, Self>,
     href: Option<String>,
     is_current: bool,
 }
@@ -259,7 +259,7 @@ fn first_heading(markdown: &str) -> Option<String> {
     })
 }
 
-pub(crate) fn build_file_tree(paths: &[String], current_slug: &str) -> Vec<FileTreeNode> {
+pub fn build_file_tree(paths: &[String], current_slug: &str) -> Vec<FileTreeNode> {
     let mut root = TreeBuilderNode::default();
 
     for path in paths {
@@ -331,7 +331,7 @@ fn sort_nodes(nodes: &mut [FileTreeNode]) {
     });
 }
 
-pub(crate) fn render_file_tree_html(nodes: &[FileTreeNode]) -> String {
+pub fn render_file_tree_html(nodes: &[FileTreeNode]) -> String {
     let mut output = String::new();
     output.push_str("<ul class=\"file-tree\">");
     render_nodes(nodes, &mut output);
@@ -399,7 +399,7 @@ fn render_node_link(node: &FileTreeNode, output: &mut String, in_summary: bool) 
     }
 }
 
-pub(crate) fn encode_query_value(value: &str) -> String {
+pub fn encode_query_value(value: &str) -> String {
     let mut encoded = String::new();
     for byte in value.bytes() {
         match byte {

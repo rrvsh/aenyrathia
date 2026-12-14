@@ -1,3 +1,6 @@
+// Askama and platform support crates currently require parallel major dependency versions.
+#![allow(clippy::multiple_crate_versions)]
+
 use app::{settings, state};
 use axum::body::Body;
 use axum::extract::DefaultBodyLimit;
@@ -64,7 +67,7 @@ async fn main() {
             Extension(state),
         ));
 
-    info!("Starting app and listening on {}", &settings.addr);
+    info!("Starting app and listening on {}", settings.addr);
     let listener = tokio::net::TcpListener::bind(&settings.addr).await.unwrap();
     let app = NormalizePath::trim_trailing_slash(router);
     let app = ServiceExt::<axum::extract::Request>::into_make_service(app);

@@ -261,7 +261,7 @@ fn collect_markdown_paths(
     entries.sort_by_key(|entry| entry.name().unwrap_or("").to_lowercase());
 
     for entry in entries {
-        let Some(name) = entry.name() else { continue };
+        let Ok(name) = entry.name() else { continue };
 
         match entry.kind() {
             Some(ObjectType::Tree) => {
@@ -269,14 +269,13 @@ fn collect_markdown_paths(
                     collect_markdown_paths(repo, &subtree, &prefix.join(name), output);
                 }
             }
-            Some(ObjectType::Blob) => {
+            Some(ObjectType::Blob)
                 if std::path::Path::new(name)
                     .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
-                {
-                    let relative_path = prefix.join(name);
-                    output.push(relative_path.to_string_lossy().replace('\\', "/"));
-                }
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("md")) =>
+            {
+                let relative_path = prefix.join(name);
+                output.push(relative_path.to_string_lossy().replace('\\', "/"));
             }
             _ => {}
         }
